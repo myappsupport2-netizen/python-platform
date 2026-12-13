@@ -1,0 +1,1811 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>تعليم البرمجة باحتراف — منصة الدروس والـ Storage</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --primary: #1b82f6;
+      --primary-dark: #1d4ed8;
+      --bg: #050c1a;
+      --bg-2: #08142b;
+      --card: #0a1833;
+      --card-2: #0f2247;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: rgba(59, 130, 246, 0.35);
+      --danger: #ef4444;
+      --success: #16a34a;
+      --warn: #f59e0b;
+      --wa: #16a34a;
+      --fb: #1877f2;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
+      background: radial-gradient(circle at 50% 0%, #102a5c 0%, var(--bg) 60%, #030711 100%);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    header {
+      background: linear-gradient(180deg, #0d224a 0%, #071329 100%);
+      border-bottom: 1px solid rgba(96, 165, 250, 0.25);
+      padding: 12px 16px;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      box-shadow: 0 8px 24px rgba(2, 6, 23, 0.55);
+    }
+
+    .header-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+    }
+
+    .brand h1 { font-size: 1.15rem; font-weight: 800; }
+
+    .badge {
+      font-size: 0.72rem;
+      background: rgba(29, 78, 216, 0.35);
+      border: 1px solid rgba(147, 197, 253, 0.35);
+      color: #dbeafe;
+      padding: 2px 9px;
+      border-radius: 999px;
+      display: inline-block;
+      margin-top: 2px;
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: 0.9rem;
+    }
+
+    button {
+      border: none;
+      border-radius: 10px;
+      padding: 8px 13px;
+      cursor: pointer;
+      font-weight: 700;
+      transition: 0.16s ease;
+    }
+
+    button:hover:not(:disabled) { opacity: 0.95; transform: translateY(-1px); }
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    .btn-light { background: #fff; color: #0f172a; }
+    .btn-outline {
+      background: rgba(15, 34, 71, 0.75);
+      color: #e2e8f0;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-secondary { background: #132952; color: #e2e8f0; border: 1px solid var(--border); }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-success { background: var(--success); color: #fff; }
+    .btn-wa {
+      background: var(--wa);
+      color: #fff;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.88rem;
+    }
+    .btn-fb {
+      background: var(--fb);
+      color: #fff;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.88rem;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 16px auto;
+      padding: 0 12px 56px;
+    }
+
+    .status-bar {
+      background: rgba(10, 24, 51, 0.85);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      border-radius: 12px;
+      padding: 8px 14px;
+      margin-bottom: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.8rem;
+      color: #cbd5e1;
+    }
+
+    .status-dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #10b981;
+      margin-left: 6px;
+    }
+
+    .categories-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+
+    .cat-card {
+      background: linear-gradient(180deg, var(--card) 0%, var(--bg-2) 100%);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .cat-top {
+      padding: 16px 18px;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .cat-body { padding: 14px 18px 16px; }
+    .cat-body h3 { font-size: 1.05rem; margin-bottom: 4px; }
+    .cat-body p { color: var(--muted); font-size: 0.84rem; margin-bottom: 10px; }
+
+    .cat-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+      font-size: 0.8rem;
+      color: #cbd5e1;
+    }
+
+    .section-header {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .section-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .search-input {
+      width: 100%;
+      background: rgba(8, 20, 43, 0.9);
+      color: var(--text);
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 0.92rem;
+    }
+
+    .search-input::placeholder { color: #94a3b8; }
+
+    /* 3 بطاقات متجاورة بوضوح وتناسق في كل الصفوف */
+    .lessons-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      align-items: stretch;
+    }
+
+    .lesson-card {
+      background: linear-gradient(180deg, #0b1c3b 0%, #071226 100%);
+      border: 1.5px solid rgba(59, 130, 246, 0.55);
+      box-shadow: 0 0 18px rgba(37, 99, 235, 0.22), inset 0 0 12px rgba(59, 130, 246, 0.08);
+      border-radius: 18px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .lesson-poster-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 5;
+      border-radius: 14px;
+      overflow: hidden;
+      background: #040b18;
+      border: 1px solid rgba(96, 165, 250, 0.35);
+    }
+
+    .lesson-poster-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .poster-code-badge {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      background: rgba(5, 15, 35, 0.85);
+      border: 1px solid rgba(96, 165, 250, 0.45);
+      color: #60a5fa;
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 8px;
+      letter-spacing: 0.5px;
+    }
+
+    .poster-rating-pill {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      background: rgba(5, 15, 35, 0.88);
+      border: 1px solid rgba(250, 204, 21, 0.45);
+      color: #fde047;
+      font-size: 0.74rem;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .poster-overlay-caption {
+      position: absolute;
+      inset-x: 0;
+      bottom: 0;
+      padding: 18px 8px 9px;
+      background: linear-gradient(180deg, rgba(4, 11, 24, 0) 0%, rgba(4, 11, 24, 0.92) 65%, rgba(4, 11, 24, 0.98) 100%);
+      text-align: center;
+    }
+
+    .poster-title-text {
+      font-size: 0.95rem;
+      font-weight: 800;
+      color: #ffffff;
+      line-height: 1.25;
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.85);
+    }
+
+    .poster-part-text {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #e2e8f0;
+      margin-top: 2px;
+    }
+
+    .lesson-media video {
+      width: 100%;
+      max-height: 130px;
+      border-radius: 10px;
+      display: block;
+      background: #000;
+    }
+
+    .lesson-desc-box {
+      background: rgba(6, 15, 32, 0.75);
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      border-radius: 10px;
+      padding: 6px 8px;
+    }
+
+    .lesson-desc {
+      color: #cbd5e1;
+      font-size: 0.76rem;
+      line-height: 1.35;
+      white-space: pre-line;
+      word-break: break-word;
+    }
+
+    .read-more-btn {
+      margin-top: 4px;
+      background: rgba(59, 130, 246, 0.16);
+      color: #93c5fd;
+      border: 1px solid rgba(147, 197, 253, 0.3);
+      padding: 2px 6px;
+      border-radius: 6px;
+      font-size: 0.68rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .dl-bar-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 2px 2px;
+    }
+
+    .dl-btn-pill {
+      background: linear-gradient(180deg, #22c55e 0%, #15803d 100%);
+      color: #fff;
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      box-shadow: 0 3px 10px rgba(22, 163, 74, 0.35);
+      white-space: nowrap;
+    }
+
+    .dl-size-meta {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: #e2e8f0;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+    }
+
+    .dl-progress-wrap {
+      display: none;
+      flex-direction: column;
+      gap: 3px;
+      background: rgba(6, 15, 32, 0.8);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      border-radius: 8px;
+      padding: 5px 7px;
+    }
+
+    .dl-progress-wrap.active { display: flex; }
+
+    .dl-progress-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.68rem;
+      color: #e2e8f0;
+      font-weight: 700;
+    }
+
+    .dl-track {
+      width: 100%;
+      height: 5px;
+      background: rgba(148, 163, 184, 0.22);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .dl-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #22c55e, #3b82f6);
+      transition: width 0.15s ease;
+    }
+
+    .rating-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      padding: 4px 4px;
+      border-top: 1px solid rgba(148, 163, 184, 0.16);
+      font-size: 0.72rem;
+      color: #fde047;
+      font-weight: 700;
+    }
+
+    .stars button {
+      background: transparent;
+      padding: 0 1px;
+      font-size: 0.85rem;
+      color: #facc15;
+      line-height: 1;
+    }
+
+    .stars button.dim { color: #475569; }
+
+    .comment-preview-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 4px 6px;
+      background: rgba(15, 23, 42, 0.65);
+      border-radius: 8px;
+      font-size: 0.72rem;
+      color: #cbd5e1;
+      cursor: pointer;
+    }
+
+    .comment-preview-text {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      flex: 1;
+    }
+
+    .send-blue-btn {
+      width: 100%;
+      background: linear-gradient(180deg, #2589ff 0%, #1668e3 100%);
+      color: #ffffff;
+      border-radius: 11px;
+      padding: 8px 10px;
+      font-size: 0.86rem;
+      font-weight: 800;
+      box-shadow: 0 4px 14px rgba(22, 104, 227, 0.4);
+    }
+
+    .admin-card-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .paid-box {
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.14), rgba(16, 185, 129, 0.12));
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      border-radius: 14px;
+      padding: 18px;
+      margin-top: 16px;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.82);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      width: 100%;
+      max-width: 540px;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 18px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7);
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .modal-header h2 { font-size: 1.05rem; word-break: break-word; }
+
+    .form-group { margin-bottom: 12px; }
+
+    .form-group label {
+      display: block;
+      margin-bottom: 5px;
+      font-size: 0.85rem;
+      color: #e2e8f0;
+      font-weight: 600;
+    }
+
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+      width: 100%;
+      background: #061022;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 9px 11px;
+    }
+
+    .form-group textarea { min-height: 80px; resize: vertical; }
+
+    .post-type-pills {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .post-type-btn {
+      background: #061022;
+      color: #cbd5e1;
+      border: 1px solid var(--border);
+      padding: 8px;
+      border-radius: 9px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    .post-type-btn.active {
+      background: rgba(27, 130, 246, 0.25);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    .helper-hint {
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .modal-full-text {
+      background: #061022;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      color: #e2e8f0;
+      font-size: 0.9rem;
+      line-height: 1.7;
+      white-space: pre-line;
+      word-break: break-word;
+      margin-bottom: 12px;
+    }
+
+    .comments-modal-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      max-height: 240px;
+      overflow-y: auto;
+      margin-bottom: 12px;
+    }
+
+    .modal-comment-bubble {
+      background: #061022;
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      border-radius: 9px;
+      padding: 8px 10px;
+      font-size: 0.84rem;
+      color: #f1f5f9;
+      word-break: break-word;
+    }
+
+    .modal-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .empty-state {
+      grid-column: 1 / -1;
+      background: rgba(10, 24, 51, 0.75);
+      border: 1px dashed var(--border);
+      border-radius: 14px;
+      padding: 28px 18px;
+      text-align: center;
+      color: var(--muted);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 20px;
+      background: #0f172a;
+      color: #fff;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      padding: 11px 15px;
+      border-radius: 10px;
+      z-index: 200;
+      display: none;
+      max-width: 360px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
+      font-size: 0.86rem;
+    }
+
+    .toast.show { display: block; }
+
+    /* الحفاظ على 3 بطاقات متجاورة بوضوح حتى على شاشات الهاتف */
+    @media (max-width: 640px) {
+      .brand h1 { font-size: 1rem; }
+      .badge { font-size: 0.66rem; padding: 1px 7px; }
+      .btn-wa, .btn-fb, .btn-outline, .btn-light, .btn-secondary {
+        padding: 6px 10px;
+        font-size: 0.78rem;
+      }
+      .categories-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 8px;
+      }
+      .cat-top { padding: 10px 8px; }
+      .cat-body { padding: 8px; }
+      .cat-body h3 { font-size: 0.78rem; }
+      .cat-body p, .cat-meta { font-size: 0.66rem; }
+
+      .lessons-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 7px;
+      }
+      .lesson-card {
+        padding: 6px;
+        gap: 5px;
+        border-radius: 13px;
+      }
+      .lesson-poster-wrap {
+        border-radius: 10px;
+        aspect-ratio: 3 / 4.2;
+      }
+      .poster-code-badge {
+        top: 5px;
+        right: 5px;
+        font-size: 0.58rem;
+        padding: 1px 5px;
+        border-radius: 6px;
+      }
+      .poster-rating-pill {
+        top: 5px;
+        left: 5px;
+        font-size: 0.58rem;
+        padding: 1px 5px;
+      }
+      .poster-title-text { font-size: 0.72rem; }
+      .poster-part-text { font-size: 0.6rem; }
+      .lesson-desc-box { padding: 4px 5px; border-radius: 7px; }
+      .lesson-desc { font-size: 0.62rem; }
+      .read-more-btn { font-size: 0.58rem; padding: 1px 5px; }
+      .dl-bar-row { gap: 3px; flex-wrap: wrap; }
+      .dl-btn-pill { padding: 4px 6px; font-size: 0.62rem; border-radius: 7px; }
+      .dl-size-meta { font-size: 0.58rem; }
+      .rating-strip { font-size: 0.58rem; padding: 3px 2px; gap: 2px; flex-wrap: wrap; }
+      .stars button { font-size: 0.66rem; }
+      .comment-preview-row { font-size: 0.58rem; padding: 3px 4px; border-radius: 6px; }
+      .send-blue-btn { padding: 6px 6px; font-size: 0.72rem; border-radius: 8px; }
+      .lesson-card .btn-danger { padding: 3px 6px; font-size: 0.6rem; border-radius: 6px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="brand" onclick="goHome()">
+        <span style="font-size:1.45rem;">💻</span>
+        <div>
+          <h1>تعليم البرمجة باحتراف</h1>
+          <span class="badge">Storage مجاني 100% • +50MB</span>
+        </div>
+      </div>
+
+      <div class="header-actions" id="headerActions"></div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="status-bar">
+      <div id="connectionStatus">
+        <span class="status-dot"></span>
+        جاري التحقق من الاتصال بقاعدة البيانات...
+      </div>
+      <div id="sessionInfo">وضع الزائر</div>
+    </div>
+
+    <div id="appView"></div>
+  </main>
+
+  <!-- نافذة تسجيل الدخول -->
+  <div class="modal-backdrop" id="loginModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>تسجيل الدخول</h2>
+        <button class="btn-secondary" onclick="closeModal('loginModal')">✕</button>
+      </div>
+      <form onsubmit="handleLogin(event)">
+        <div class="form-group">
+          <label>البريد الإلكتروني</label>
+          <input type="email" id="loginEmail" required placeholder="name@example.com" />
+        </div>
+        <div class="form-group">
+          <label>كلمة المرور</label>
+          <input type="password" id="loginPassword" required placeholder="••••••••" />
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn-secondary" onclick="closeModal('loginModal')">إلغاء</button>
+          <button type="submit" class="btn-primary" id="loginSubmitBtn">دخول</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- نافذة إضافة بطاقة / درس -->
+  <div class="modal-backdrop" id="addLessonModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>إضافة بطاقة / درس جديد</h2>
+        <button class="btn-secondary" onclick="closeModal('addLessonModal')">✕</button>
+      </div>
+      <form onsubmit="handleAddLesson(event)">
+        <div class="form-group">
+          <label>نوع المنشور (كل خيار ينشئ بطاقة مستقلة)</label>
+          <input type="hidden" id="lessonPostType" value="file" />
+          <div class="post-type-pills" id="postTypePills">
+            <button type="button" class="post-type-btn active" data-type="file" onclick="selectPostType('file')">ملف + بطاقة</button>
+            <button type="button" class="post-type-btn" data-type="image" onclick="selectPostType('image')">صورة مستقلة</button>
+            <button type="button" class="post-type-btn" data-type="text" onclick="selectPostType('text')">نص / شرح فقط</button>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>القسم</label>
+          <select id="lessonCategory" required>
+            <option value="pdf">كتب PDF</option>
+            <option value="articles">نصوص / شرح</option>
+            <option value="projects">مشاريع / ZIP</option>
+            <option value="diagrams">مخططات / صور</option>
+            <option value="videos">فيديوهات تعليمية</option>
+            <option value="paid">دورات مدفوعة</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>عنوان واضح (ليعرف الزائر ماذا سيحمّل أو يقرأ)</label>
+          <input type="text" id="lessonTitle" required placeholder="مثال: بايثون — الجزء الأول —" />
+          <div class="helper-hint">اكتب عنوان الجزء أو رقمه ليظهر مرتباً في البطاقة.</div>
+        </div>
+        <div class="form-group">
+          <label>وصف مختصر / شرح الدرس</label>
+          <textarea id="lessonDescription" placeholder="اكتب ملخصاً واضحاً لمحتوى الملف أو النص أو الصورة..."></textarea>
+        </div>
+        <div class="form-group" id="mainFileGroup">
+          <label id="mainFileLabel">ملف الدرس (PDF, ZIP, فيديو MP4/WEBM...)</label>
+          <input type="file" id="lessonFile" />
+        </div>
+        <div class="form-group" id="thumbFileGroup">
+          <label>صورة مصغرة للبطاقة (اختياري — تُعرض داخل البطاقة)</label>
+          <input type="file" id="lessonThumbFile" accept="image/*" />
+          <input type="url" id="lessonThumbUrl" placeholder="أو ضع رابط صورة مصغّرة مباشرة (اختياري)" style="margin-top:8px;" />
+          <div class="helper-hint">إذا لم تحدد صورة، سيظهر غلاف برمجي مصغّر أنيق تلقائياً.</div>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn-secondary" onclick="closeModal('addLessonModal')">إلغاء</button>
+          <button type="submit" class="btn-primary" id="saveLessonBtn">حفظ البطاقة</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- نافذة التعليقات -->
+  <div class="modal-backdrop" id="commentsModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="commentsModalTitle">التعليقات</h2>
+        <button class="btn-secondary" onclick="closeModal('commentsModal')">✕</button>
+      </div>
+      <div class="comments-modal-list" id="commentsModalList"></div>
+      <form onsubmit="handleModalAddComment(event)">
+        <div class="form-group">
+          <label>أضف تعليقك</label>
+          <input type="text" id="modalCommentInput" required placeholder="اكتب تعليقاً هنا..." />
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn-secondary" onclick="closeModal('commentsModal')">إغلاق</button>
+          <button type="submit" class="btn-primary" id="modalCommentSubmitBtn">إرسال</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- نافذة قراءة النص الكامل -->
+  <div class="modal-backdrop" id="fullTextModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="fullTextTitle">النص الكامل</h2>
+        <button class="btn-secondary" onclick="closeModal('fullTextModal')">✕</button>
+      </div>
+      <div class="modal-full-text" id="fullTextContent"></div>
+      <div class="modal-actions">
+        <button type="button" class="btn-primary" onclick="closeModal('fullTextModal')">إغلاق</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const SUPABASE_URL = "https://kmweubgtblidczomhbjc.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_fsdhkVgRGGhWLjYTyC0CPA_Qta9gXvA";
+    const STORAGE_BUCKET = "lessons-files";
+    const ADMIN_EMAILS = ["lkhdarmahmed@gmail.com"];
+    const WHATSAPP_NUMBER = "213673409307";
+    const FACEBOOK_URL = "https://www.facebook.com/share/17dV2w42bA/";
+    const EXCERPT_LIMIT = 85;
+
+    const CATEGORIES = [
+      { id: "pdf", title: "كتب PDF", subtitle: "ملخصات ومراجع", desc: "كتب وملخصات قابلة للتحميل والقراءة", color: "linear-gradient(135deg,#2563eb,#1d4ed8)", icon: "📘" },
+      { id: "articles", title: "نصوص / شرح", subtitle: "مقالات وأكواد", desc: "شروحات ومقالات برمجية منظمة", color: "linear-gradient(135deg,#ea580c,#c2410c)", icon: "📝" },
+      { id: "projects", title: "مشاريع / ZIP", subtitle: "ملفات +50MB", desc: "مشاريع جاهزة وأكواد مصدرية مضغوطة", color: "linear-gradient(135deg,#7c3aed,#5b21b6)", icon: "📦" },
+      { id: "diagrams", title: "مخططات / صور", subtitle: "توضيحية", desc: "مخططات معمارية وصور شرحية", color: "linear-gradient(135deg,#ca8a04,#a16207)", icon: "🖼️" },
+      { id: "videos", title: "فيديوهات تعليمية", subtitle: "مشاهدة مباشرة", desc: "دروس مرئية تطبيقية خطوة بخطوة", color: "linear-gradient(135deg,#059669,#047857)", icon: "🎬" },
+      { id: "paid", title: "دورات مدفوعة", subtitle: "تواصل مباشر", desc: "دورات متكاملة ومتابعة مباشرة عبر واتساب", color: "linear-gradient(135deg,#db2777,#9d174d)", icon: "⭐" }
+    ];
+
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    let currentUser = null;
+    let visitorPreview = false;
+    let currentCategory = null;
+    let searchQuery = "";
+    let lessonsCache = [];
+    let activeCommentLessonId = null;
+    const expandedLessons = new Set();
+
+    function isRealAdmin() {
+      if (!currentUser || !currentUser.email) return false;
+      return ADMIN_EMAILS.includes(currentUser.email.trim().toLowerCase());
+    }
+
+    function isAdminMode() {
+      return isRealAdmin() && !visitorPreview;
+    }
+
+    function showToast(msg, type = "info") {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.style.borderColor =
+        type === "error" ? "rgba(239,68,68,0.7)" :
+        type === "success" ? "rgba(16,185,129,0.7)" :
+        "rgba(148,163,184,0.35)";
+      el.classList.add("show");
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => el.classList.remove("show"), 3600);
+    }
+
+    function escapeHtml(str = "") {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function openModal(id) {
+      document.getElementById(id).classList.add("open");
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove("open");
+    }
+
+    function openFullTextModal(lessonId) {
+      const lesson = lessonsCache.find(l => String(l.id) === String(lessonId));
+      if (!lesson) return;
+      document.getElementById("fullTextTitle").textContent = lesson.title || "النص الكامل";
+      document.getElementById("fullTextContent").textContent = lesson.description || lesson.text || "";
+      openModal("fullTextModal");
+    }
+
+    function toggleInlineExpand(lessonId) {
+      const key = String(lessonId);
+      if (expandedLessons.has(key)) {
+        expandedLessons.delete(key);
+      } else {
+        expandedLessons.add(key);
+      }
+      renderView();
+    }
+
+    function selectPostType(type) {
+      const input = document.getElementById("lessonPostType");
+      if (input) input.value = type;
+
+      document.querySelectorAll("#postTypePills .post-type-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.getAttribute("data-type") === type);
+      });
+
+      const mainGroup = document.getElementById("mainFileGroup");
+      const mainLabel = document.getElementById("mainFileLabel");
+      const thumbGroup = document.getElementById("thumbFileGroup");
+      const fileInput = document.getElementById("lessonFile");
+      const thumbInput = document.getElementById("lessonThumbFile");
+      const thumbUrlInput = document.getElementById("lessonThumbUrl");
+
+      if (type === "text") {
+        if (mainGroup) mainGroup.style.display = "none";
+        if (thumbGroup) thumbGroup.style.display = "none";
+        if (fileInput) fileInput.value = "";
+        if (thumbInput) thumbInput.value = "";
+        if (thumbUrlInput) thumbUrlInput.value = "";
+      } else if (type === "image") {
+        if (mainGroup) mainGroup.style.display = "block";
+        if (mainLabel) mainLabel.textContent = "اختر الصورة للنشر في البطاقة";
+        if (fileInput) fileInput.accept = "image/*";
+        if (thumbGroup) thumbGroup.style.display = "none";
+        if (thumbInput) thumbInput.value = "";
+        if (thumbUrlInput) thumbUrlInput.value = "";
+      } else {
+        if (mainGroup) mainGroup.style.display = "block";
+        if (mainLabel) mainLabel.textContent = "ملف الدرس (PDF, ZIP, فيديو MP4/WEBM...)";
+        if (fileInput) fileInput.removeAttribute("accept");
+        if (thumbGroup) thumbGroup.style.display = "block";
+      }
+    }
+
+    function extractPartNumber(title = "") {
+      const m = String(title).trim().match(/^(?:جزء|الجزء|part|lesson|درس)?\s*0*(\d+)/i);
+      if (m) return parseInt(m[1], 10);
+      const anyNum = String(title).match(/\b0*(\d+)\b/);
+      return anyNum ? parseInt(anyNum[1], 10) : null;
+    }
+
+    function sortLessonsSmart(list) {
+      return [...list].sort((a, b) => {
+        const numA = extractPartNumber(a.title || a.file_name || "");
+        const numB = extractPartNumber(b.title || b.file_name || "");
+        if (numA !== null && numB !== null && numA !== numB) {
+          return numA - numB;
+        }
+        if (numA !== null && numB === null) return -1;
+        if (numA === null && numB !== null) return 1;
+        const tA = new Date(a.created_at || 0).getTime();
+        const tB = new Date(b.created_at || 0).getTime();
+        return tB - tA;
+      });
+    }
+
+    function buildDefaultThumbnailSvg(lesson) {
+      const cat = CATEGORIES.find(c => c.id === lesson.category) || CATEGORIES[0];
+      const titleClean = escapeHtml((lesson.title || cat.title).slice(0, 26));
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="420" height="520" viewBox="0 0 420 520">
+        <defs>
+          <radialGradient id="glow" cx="50%" cy="42%" r="55%">
+            <stop offset="0%" stop-color="#1d4ed8" stop-opacity="0.55"/>
+            <stop offset="55%" stop-color="#091938" stop-opacity="0.95"/>
+            <stop offset="100%" stop-color="#040b18" stop-opacity="1"/>
+          </radialGradient>
+        </defs>
+        <rect width="420" height="520" fill="url(#glow)"/>
+        <g stroke="#2563eb" stroke-opacity="0.22" stroke-width="1.5" fill="none">
+          <path d="M24 120 H95 L125 150 H165"/>
+          <path d="M396 140 H330 L300 175 H260"/>
+          <path d="M30 310 H105 L135 280"/>
+          <path d="M390 320 H315 L285 290"/>
+          <circle cx="95" cy="120" r="3.5" fill="#60a5fa"/>
+          <circle cx="330" cy="140" r="3.5" fill="#60a5fa"/>
+          <circle cx="105" cy="310" r="3.5" fill="#60a5fa"/>
+          <circle cx="315" cy="320" r="3.5" fill="#60a5fa"/>
+        </g>
+        <circle cx="210" cy="215" r="95" fill="#3b82f6" fill-opacity="0.16"/>
+        <path d="M196 145 C172 145 166 156 166 172 V190 H212 V197 H156 C142 197 134 207 134 224 C134 241 142 251 156 251 H172 V232 C172 218 183 209 197 209 H232 C245 209 254 200 254 186 V172 C254 156 245 145 224 145 Z" fill="#38bdf8"/>
+        <circle cx="182" cy="162" r="5" fill="#071329"/>
+        <path d="M224 275 C248 275 254 264 254 248 V230 H208 V223 H264 C278 223 286 213 286 196 C286 179 278 169 264 169 H248 V188 C248 202 237 211 223 211 H188 C175 211 166 220 166 234 V248 C166 264 175 275 196 275 Z" fill="#facc15"/>
+        <circle cx="238" cy="258" r="5" fill="#071329"/>
+        <text x="210" y="348" text-anchor="middle" fill="#ffffff" font-family="Tahoma, Arial, sans-serif" font-size="22" font-weight="bold">${titleClean}</text>
+      </svg>`;
+      return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+    }
+
+    function resolveCardImage(lesson) {
+      const customThumb = lesson.thumbnail_url || lesson.image_url || lesson.cover_url || "";
+      if (customThumb) return customThumb;
+      if (lesson.file_url && isImageFile(lesson.file_url, lesson.file_name || "")) return lesson.file_url;
+      return buildDefaultThumbnailSvg(lesson);
+    }
+
+    function renderHeader() {
+      const actions = document.getElementById("headerActions");
+      const sessionInfo = document.getElementById("sessionInfo");
+
+      let html = `
+        <a class="btn-wa" href="https://wa.me/${WHATSAPP_NUMBER}" target="_blank" rel="noopener">واتساب</a>
+        <a class="btn-fb" href="${FACEBOOK_URL}" target="_blank" rel="noopener">فيسبوك</a>
+      `;
+
+      if (isRealAdmin()) {
+        if (visitorPreview) {
+          html += `<button class="btn-light" onclick="toggleVisitorPreview(false)">العودة لوضع المدير</button>`;
+          sessionInfo.textContent = "معاينة كزائر (حساب المدير مفعل)";
+        } else {
+          html += `
+            <button class="btn-light" onclick="openAddLessonModal()">+ إضافة درس</button>
+            <button class="btn-outline" onclick="toggleVisitorPreview(true)">معاينة كزائر</button>
+          `;
+          sessionInfo.textContent = `مدير النظام: ${currentUser.email}`;
+        }
+        html += `<button class="btn-outline" onclick="handleLogout()">خروج</button>`;
+      } else if (currentUser) {
+        sessionInfo.textContent = `مستخدم: ${currentUser.email}`;
+        html += `<button class="btn-outline" onclick="handleLogout()">خروج</button>`;
+      } else {
+        sessionInfo.textContent = "وضع الزائر";
+        html += `<button class="btn-light" onclick="openModal('loginModal')">تسجيل الدخول</button>`;
+      }
+
+      actions.innerHTML = html;
+    }
+
+    function toggleVisitorPreview(enable) {
+      visitorPreview = enable;
+      renderHeader();
+      renderView();
+    }
+
+    function openAddLessonModal() {
+      if (!isAdminMode()) {
+        showToast("هذه الميزة متاحة لمدير النظام فقط", "error");
+        return;
+      }
+      if (currentCategory) {
+        document.getElementById("lessonCategory").value = currentCategory;
+      }
+      selectPostType("file");
+      openModal("addLessonModal");
+    }
+
+    async function handleLogin(e) {
+      e.preventDefault();
+      const email = document.getElementById("loginEmail").value.trim();
+      const password = document.getElementById("loginPassword").value;
+      const btn = document.getElementById("loginSubmitBtn");
+
+      btn.disabled = true;
+      btn.textContent = "جاري الدخول...";
+
+      try {
+        const { data, error } = await sb.auth.signInWithPassword({ email, password });
+        if (error) throw error;
+        currentUser = data.user;
+        visitorPreview = false;
+        closeModal("loginModal");
+        document.getElementById("loginEmail").value = "";
+        document.getElementById("loginPassword").value = "";
+        showToast("تم تسجيل الدخول بنجاح", "success");
+        renderHeader();
+        renderView();
+      } catch (err) {
+        showToast("تعذر تسجيل الدخول: " + (err.message || "بيانات غير صحيحة"), "error");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "دخول";
+      }
+    }
+
+    async function handleLogout() {
+      try {
+        await sb.auth.signOut();
+      } catch (_) {}
+      currentUser = null;
+      visitorPreview = false;
+      showToast("تم تسجيل الخروج");
+      renderHeader();
+      renderView();
+    }
+
+    async function fetchLessons() {
+      const statusEl = document.getElementById("connectionStatus");
+      try {
+        const { data, error } = await sb
+          .from("lessons")
+          .select("*")
+          .order("created_at", { ascending: false });
+
+        if (error) throw error;
+
+        lessonsCache = Array.isArray(data) ? sortLessonsSmart(data) : [];
+        statusEl.innerHTML = `
+          <span class="status-dot"></span>
+          متصل بقاعدة البيانات (doroos-platform) • Storage: ${STORAGE_BUCKET} — عدد الدروس: ${lessonsCache.length}
+        `;
+      } catch (err) {
+        lessonsCache = [];
+        statusEl.innerHTML = `
+          <span class="status-dot" style="background:#ef4444;"></span>
+          تعذر الاتصال بجدول lessons (${escapeHtml(err.message || "خطأ")})
+        `;
+      }
+    }
+
+    function goHome() {
+      currentCategory = null;
+      searchQuery = "";
+      renderView();
+    }
+
+    function openCategory(catId) {
+      currentCategory = catId;
+      searchQuery = "";
+      renderView();
+    }
+
+    function renderView() {
+      const app = document.getElementById("appView");
+      if (!currentCategory) {
+        renderCategoriesHome(app);
+      } else {
+        renderCategoryDetail(app, currentCategory);
+      }
+    }
+
+    function renderCategoriesHome(container) {
+      const cardsHtml = CATEGORIES.map(cat => {
+        const count = lessonsCache.filter(l => l.category === cat.id).length;
+        return `
+          <div class="cat-card">
+            <div>
+              <div class="cat-top" style="background:${cat.color};">
+                <span style="font-size:1.35rem;">${cat.icon}</span>
+                <span class="badge">${escapeHtml(cat.subtitle)}</span>
+              </div>
+              <div class="cat-body">
+                <h3>${escapeHtml(cat.title)}</h3>
+                <p>${escapeHtml(cat.desc)}</p>
+              </div>
+            </div>
+            <div class="cat-body" style="padding-top:0;">
+              <div class="cat-meta">
+                <span>عدد الدروس: <strong>${count}</strong></span>
+              </div>
+              <button class="btn-primary" style="width:100%;" onclick="openCategory('${cat.id}')">دخول القسم</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      container.innerHTML = `<div class="categories-grid">${cardsHtml}</div>`;
+    }
+
+    function isImageFile(url = "", name = "") {
+      return /\.(png|jpe?g|gif|webp|bmp|svg)(\?|$)/i.test(url) || /\.(png|jpe?g|gif|webp|bmp|svg)$/i.test(name);
+    }
+
+    function isVideoFile(url = "", name = "") {
+      return /\.(mp4|webm|ogg|mov)(\?|$)/i.test(url) || /\.(mp4|webm|ogg|mov)$/i.test(name);
+    }
+
+    function formatSize(bytes) {
+      if (!bytes && bytes !== 0) return "";
+      if (bytes < 1024) return bytes + " B";
+      if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + " KB";
+      return (bytes / (1024 * 1024)).toFixed(1) + " MB";
+    }
+
+    function parseComments(raw) {
+      if (Array.isArray(raw)) return raw;
+      if (typeof raw === "string" && raw.trim()) {
+        try {
+          const parsed = JSON.parse(raw);
+          return Array.isArray(parsed) ? parsed : [];
+        } catch (_) {
+          return [];
+        }
+      }
+      return [];
+    }
+
+    function getRatingSummary(lesson) {
+      const count = Number(lesson.rating_count || 0);
+      const sum = Number(lesson.rating_sum || 0);
+      const avg = count > 0 ? (sum / count).toFixed(1) : "0.0";
+      const badgeRating = count > 0 ? avg : "5.0";
+      return { count, avg, badgeRating };
+    }
+
+    function splitTitleAndPart(rawTitle = "") {
+      const clean = String(rawTitle || "").trim();
+      const dashParts = clean.split(/\s*[—-]{1,2}\s*/).filter(Boolean);
+      if (dashParts.length >= 2) {
+        return {
+          mainTitle: dashParts[0],
+          subTitle: `— ${dashParts.slice(1).join(" — ")} —`
+        };
+      }
+      return { mainTitle: clean || "بدون عنوان", subTitle: "" };
+    }
+
+    function renderDescriptionBlock(lesson) {
+      const fullDesc = String(lesson.description || lesson.text || "").trim();
+      if (!fullDesc) return "";
+
+      const isLong = fullDesc.length > EXCERPT_LIMIT || fullDesc.split("\n").length > 3;
+      const isExpanded = expandedLessons.has(String(lesson.id));
+      const shortText = fullDesc.length > EXCERPT_LIMIT
+        ? fullDesc.slice(0, EXCERPT_LIMIT).trim() + "..."
+        : fullDesc.split("\n").slice(0, 2).join("\n") + "...";
+
+      const shownText = (!isLong || isExpanded) ? fullDesc : shortText;
+
+      return `
+        <div class="lesson-desc-box">
+          <div class="lesson-desc">${escapeHtml(shownText)}</div>
+          ${isLong ? `
+            <div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:4px;">
+              <button type="button" class="read-more-btn" onclick="toggleInlineExpand('${lesson.id}')">
+                ${isExpanded ? "إخفاء" : "قراءة المزيد"}
+              </button>
+              <button type="button" class="read-more-btn" onclick="openFullTextModal('${lesson.id}')">
+                النص كاملاً
+              </button>
+            </div>
+          ` : ""}
+        </div>
+      `;
+    }
+
+    async function triggerRealDownload(lessonId, url, fileName) {
+      if (!url) {
+        showToast("لا يوجد ملف متاح للتحميل", "error");
+        return;
+      }
+
+      const safeName = (fileName && fileName.trim()) ? fileName.trim() : "download-file";
+      const wrap = document.getElementById(`dlWrap-${lessonId}`);
+      const statusText = document.getElementById(`dlStatus-${lessonId}`);
+      const percentText = document.getElementById(`dlPercent-${lessonId}`);
+      const fillEl = document.getElementById(`dlFill-${lessonId}`);
+      const btnEl = document.getElementById(`dlBtn-${lessonId}`);
+
+      if (wrap) wrap.classList.add("active");
+      if (btnEl) btnEl.disabled = true;
+      if (statusText) statusText.textContent = "جاري التحميل...";
+      if (percentText) percentText.textContent = "0%";
+      if (fillEl) fillEl.style.width = "0%";
+
+      let simulatedInterval = null;
+      let currentPct = 0;
+
+      const setProgress = (pct, label) => {
+        const clamped = Math.max(0, Math.min(100, Math.round(pct)));
+        currentPct = clamped;
+        if (percentText) percentText.textContent = `${clamped}%`;
+        if (fillEl) fillEl.style.width = `${clamped}%`;
+        if (label && statusText) statusText.textContent = label;
+      };
+
+      try {
+        const response = await fetch(url);
+        if (!response.ok) throw new Error("فشل جلب الملف من الخادم");
+
+        const contentLengthHeader = response.headers.get("content-length");
+        const totalBytes = contentLengthHeader ? parseInt(contentLengthHeader, 10) : 0;
+
+        let blob;
+        if (response.body && typeof response.body.getReader === "function") {
+          const reader = response.body.getReader();
+          const chunks = [];
+          let receivedBytes = 0;
+
+          if (!totalBytes) {
+            simulatedInterval = setInterval(() => {
+              if (currentPct < 90) {
+                setProgress(currentPct + 10, "جاري التحميل...");
+              }
+            }, 120);
+          }
+
+          while (true) {
+            const { done, value } = await reader.read();
+            if (done) break;
+            chunks.push(value);
+            receivedBytes += value.length;
+
+            if (totalBytes > 0) {
+              setProgress((receivedBytes / totalBytes) * 100, "جاري التحميل...");
+            }
+          }
+
+          if (simulatedInterval) clearInterval(simulatedInterval);
+          blob = new Blob(chunks, { type: response.headers.get("content-type") || "application/octet-stream" });
+        } else {
+          simulatedInterval = setInterval(() => {
+            if (currentPct < 90) {
+              setProgress(currentPct + 15, "جاري التحميل...");
+            }
+          }, 120);
+          blob = await response.blob();
+          if (simulatedInterval) clearInterval(simulatedInterval);
+        }
+
+        setProgress(100, "تم التحميل");
+
+        const blobUrl = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = blobUrl;
+        a.download = safeName;
+        a.style.display = "none";
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+
+        setTimeout(() => URL.revokeObjectURL(blobUrl), 4000);
+        showToast(`تم التحميل: ${safeName}`, "success");
+      } catch (err) {
+        if (simulatedInterval) clearInterval(simulatedInterval);
+        if (statusText) statusText.textContent = "تعذر التحميل المباشر";
+        if (percentText) percentText.textContent = "—";
+        showToast("تعذر إكمال التحميل المباشر: " + (err.message || "حاول مرة أخرى"), "error");
+      } finally {
+        if (btnEl) btnEl.disabled = false;
+      }
+    }
+
+    function openCommentsModal(lessonId) {
+      const lesson = lessonsCache.find(l => String(l.id) === String(lessonId));
+      if (!lesson) return;
+      activeCommentLessonId = String(lesson.id);
+      document.getElementById("commentsModalTitle").textContent = `التعليقات — ${lesson.title || "درس"}`;
+      document.getElementById("modalCommentInput").value = "";
+      renderCommentsModalList(lesson);
+      openModal("commentsModal");
+    }
+
+    function renderCommentsModalList(lesson) {
+      const listEl = document.getElementById("commentsModalList");
+      const comments = parseComments(lesson.comments);
+      if (!comments.length) {
+        listEl.innerHTML = `<div class="modal-comment-bubble" style="color:var(--muted);">لا توجد تعليقات بعد. كن أول من يعلّق!</div>`;
+        return;
+      }
+      listEl.innerHTML = comments
+        .map(c => `<div class="modal-comment-bubble">${escapeHtml(c.text || "")}</div>`)
+        .join("");
+    }
+
+    async function handleModalAddComment(e) {
+      e.preventDefault();
+      if (!activeCommentLessonId) return;
+      const input = document.getElementById("modalCommentInput");
+      const text = input.value.trim();
+      if (!text) return;
+
+      const lesson = lessonsCache.find(l => String(l.id) === String(activeCommentLessonId));
+      if (!lesson) return;
+
+      const btn = document.getElementById("modalCommentSubmitBtn");
+      btn.disabled = true;
+
+      const existing = parseComments(lesson.comments);
+      const updated = [...existing, { text, at: new Date().toISOString() }];
+
+      try {
+        const { error } = await sb
+          .from("lessons")
+          .update({ comments: updated })
+          .eq("id", lesson.id);
+
+        if (error) throw error;
+        lesson.comments = updated;
+        input.value = "";
+        renderCommentsModalList(lesson);
+        renderView();
+        showToast("تم إرسال التعليق بنجاح", "success");
+      } catch (err) {
+        showToast("تعذر إضافة التعليق: " + (err.message || "خطأ"), "error");
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    function renderCategoryDetail(container, catId) {
+      const cat = CATEGORIES.find(c => c.id === catId) || CATEGORIES[0];
+      const filtered = sortLessonsSmart(lessonsCache).filter(l => {
+        if (l.category !== cat.id) return false;
+        if (!searchQuery.trim()) return true;
+        const q = searchQuery.toLowerCase();
+        return (
+          (l.title || "").toLowerCase().includes(q) ||
+          (l.description || "").toLowerCase().includes(q) ||
+          (l.text || "").toLowerCase().includes(q) ||
+          (l.file_name || "").toLowerCase().includes(q)
+        );
+      });
+
+      const paidBanner = cat.id === "paid" ? `
+        <div class="paid-box">
+          <h3 style="margin-bottom:8px;">⭐ الدورات المدفوعة والمتابعة الخاصة</h3>
+          <p style="color:#e2e8f0;margin-bottom:14px;">
+            للاشتراك في الدورات المدفوعة أو طلب مشروع برمجي خاص، تواصل مباشرة عبر واتساب أو فيسبوك.
+          </p>
+          <div style="display:flex;flex-wrap:wrap;gap:10px;">
+            <a class="btn-wa" href="https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent("مرحباً، أرغب في الاستفسار عن الدورات المدفوعة")}" target="_blank" rel="noopener">طلب عبر واتساب</a>
+            <a class="btn-fb" href="${FACEBOOK_URL}" target="_blank" rel="noopener">صفحة فيسبوك</a>
+          </div>
+        </div>
+      ` : "";
+
+      const lessonsHtml = filtered.length ? filtered.map(lesson => {
+        const rating = getRatingSummary(lesson);
+        const comments = parseComments(lesson.comments);
+        const hasFile = Boolean(lesson.file_url);
+        const fileName = lesson.file_name || "ملف الدرس";
+        const { mainTitle, subTitle } = splitTitleAndPart(lesson.title || fileName);
+        const imgSrc = resolveCardImage(lesson);
+        const fallbackSvg = escapeHtml(buildDefaultThumbnailSvg(lesson));
+
+        const videoPreviewHtml = (hasFile && isVideoFile(lesson.file_url, fileName)) ? `
+          <div class="lesson-media">
+            <video controls preload="metadata" src="${escapeHtml(lesson.file_url)}"></video>
+          </div>
+        ` : "";
+
+        const fileBarHtml = hasFile ? `
+          <div class="dl-bar-row">
+            <button
+              type="button"
+              class="dl-btn-pill"
+              id="dlBtn-${lesson.id}"
+              onclick='triggerRealDownload(${JSON.stringify(String(lesson.id))}, ${JSON.stringify(lesson.file_url)}, ${JSON.stringify(fileName)})'
+            >
+              <span>تحميل</span>
+              <span>⬇</span>
+            </button>
+            ${lesson.file_size ? `<span class="dl-size-meta">${escapeHtml(formatSize(lesson.file_size))} 🗄</span>` : ""}
+          </div>
+          <div class="dl-progress-wrap" id="dlWrap-${lesson.id}">
+            <div class="dl-progress-top">
+              <span id="dlStatus-${lesson.id}">جاري التحميل...</span>
+              <span id="dlPercent-${lesson.id}">0%</span>
+            </div>
+            <div class="dl-track">
+              <div class="dl-fill" id="dlFill-${lesson.id}"></div>
+            </div>
+          </div>
+        ` : "";
+
+        const starsHtml = [1, 2, 3, 4, 5].map(n => `
+          <button type="button" class="${n <= Math.round(Number(rating.avg)) ? "" : "dim"}" onclick="rateLesson('${lesson.id}', ${n})" title="تقييم ${n} من 5">★</button>
+        `).join("");
+
+        const latestCommentText = comments.length
+          ? comments[comments.length - 1].text || ""
+          : "لا توجد تعليقات..";
+
+        const adminDeleteHtml = isAdminMode() ? `
+          <div class="admin-card-actions">
+            <span style="font-size:0.64rem;color:#93c5fd;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(fileName)}</span>
+            <button type="button" class="btn-danger" onclick='deleteLesson(${JSON.stringify(String(lesson.id))}, ${JSON.stringify(lesson.storage_path || "")}, ${JSON.stringify(lesson.file_url || "")})'>حذف</button>
+          </div>
+        ` : "";
+
+        return `
+          <article class="lesson-card">
+            <div style="display:flex;flex-direction:column;gap:7px;">
+              <div class="lesson-poster-wrap">
+                <img src="${escapeHtml(imgSrc)}" alt="${escapeHtml(lesson.title || "")}" loading="lazy" onerror="this.onerror=null;this.src='${fallbackSvg}';" />
+                <span class="poster-code-badge">&lt;/&gt;</span>
+                <span class="poster-rating-pill">★ ${escapeHtml(rating.badgeRating)}</span>
+                <div class="poster-overlay-caption">
+                  <div class="poster-title-text">${escapeHtml(mainTitle)}</div>
+                  ${subTitle ? `<div class="poster-part-text">${escapeHtml(subTitle)}</div>` : ""}
+                </div>
+              </div>
+              ${videoPreviewHtml}
+              ${adminDeleteHtml}
+              ${renderDescriptionBlock(lesson)}
+              ${fileBarHtml}
+            </div>
+
+            <div style="display:flex;flex-direction:column;gap:6px;">
+              <div class="rating-strip">
+                <div class="stars">${starsHtml}</div>
+                <span>(${rating.count}) ${rating.avg}/5</span>
+              </div>
+
+              <div class="comment-preview-row" onclick="openCommentsModal('${lesson.id}')" title="فتح التعليقات">
+                <span>💬</span>
+                <span class="comment-preview-text">${escapeHtml(latestCommentText)}</span>
+              </div>
+
+              <button type="button" class="send-blue-btn" onclick="openCommentsModal('${lesson.id}')">
+                إرسال
+              </button>
+            </div>
+          </article>
+        `;
+      }).join("") : `
+        <div class="empty-state">
+          <p>لا توجد دروس في هذا القسم حالياً.</p>
+        </div>
+      `;
+
+      container.innerHTML = `
+        <div class="section-header">
+          <div class="section-top-row">
+            <div style="display:flex;align-items:center;gap:8px;">
+              <span style="font-size:1.25rem;">${cat.icon}</span>
+              <h2 style="font-size:1.2rem;font-weight:800;">${escapeHtml(cat.title)}</h2>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              ${isAdminMode() ? `<button class="btn-primary" onclick="openAddLessonModal()">+ إضافة درس</button>` : ""}
+              <button class="btn-secondary" onclick="goHome()">← الرئيسية</button>
+            </div>
+          </div>
+          <input type="text" class="search-input" placeholder="ابحث في الدروس..." value="${escapeHtml(searchQuery)}" oninput="handleSearch(this.value)" />
+        </div>
+        <div class="lessons-grid">${lessonsHtml}</div>
+        ${paidBanner}
+      `;
+    }
+
+    function handleSearch(val) {
+      searchQuery = val;
+      renderView();
+    }
+
+    async function handleAddLesson(e) {
+      e.preventDefault();
+      if (!isAdminMode()) {
+        showToast("غير مسموح بإضافة الدروس إلا لمدير النظام", "error");
+        return;
+      }
+
+      const postType = document.getElementById("lessonPostType")?.value || "file";
+      const category = document.getElementById("lessonCategory").value;
+      const title = document.getElementById("lessonTitle").value.trim();
+      const description = document.getElementById("lessonDescription").value.trim();
+      const fileInput = document.getElementById("lessonFile");
+      const thumbInput = document.getElementById("lessonThumbFile");
+      const thumbUrlInput = document.getElementById("lessonThumbUrl");
+      const file = (postType === "text") ? null : (fileInput.files[0] || null);
+      const thumbFile = (postType === "file" && thumbInput && thumbInput.files) ? (thumbInput.files[0] || null) : null;
+      const manualThumbUrl = (postType === "file" && thumbUrlInput) ? thumbUrlInput.value.trim() : "";
+      const saveBtn = document.getElementById("saveLessonBtn");
+
+      if (!title) {
+        showToast("يرجى إدخال عنوان واضح للبطاقة", "error");
+        return;
+      }
+
+      if (postType === "image" && !file) {
+        showToast("يرجى اختيار صورة للنشر المستقل", "error");
+        return;
+      }
+
+      saveBtn.disabled = true;
+      saveBtn.textContent = "جاري الحفظ...";
+
+      let uploadedPath = null;
+      let uploadedThumbPath = null;
+      let fileUrl = null;
+      let thumbUrl = null;
+      let fileName = null;
+      let fileSize = null;
+
+      try {
+        if (file) {
+          const cleanName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
+          uploadedPath = `${category}/${Date.now()}_${cleanName}`;
+          fileName = file.name;
+          fileSize = file.size;
+
+          const { error: uploadError } = await sb.storage
+            .from(STORAGE_BUCKET)
+            .upload(uploadedPath, file, { upsert: false });
+
+          if (uploadError) throw uploadError;
+
+          const { data: pubData } = sb.storage
+            .from(STORAGE_BUCKET)
+            .getPublicUrl(uploadedPath);
+
+          fileUrl = pubData?.publicUrl || null;
+        }
+
+        if (thumbFile) {
+          const cleanThumb = thumbFile.name.replace(/[^a-zA-Z0-9._-]/g, "_");
+          uploadedThumbPath = `${category}/thumbs/${Date.now()}_${cleanThumb}`;
+          const { error: thumbErr } = await sb.storage
+            .from(STORAGE_BUCKET)
+            .upload(uploadedThumbPath, thumbFile, { upsert: false });
+
+          if (thumbErr) throw thumbErr;
+
+          const { data: thumbPub } = sb.storage
+            .from(STORAGE_BUCKET)
+            .getPublicUrl(uploadedThumbPath);
+          thumbUrl = thumbPub?.publicUrl || null;
+        }
+
+        const finalThumb = thumbUrl || manualThumbUrl || null;
+
+        const payload = {
+          category,
+          title,
+          description,
+          text: description || "",
+          created_at: new Date().toISOString(),
+          file_url: fileUrl,
+          file_name: fileName,
+          file_size: fileSize,
+          storage_path: uploadedPath,
+          rating_sum: 0,
+          rating_count: 0,
+          comments: []
+        };
+
+        const { error: insertError } = await sb.from("lessons").insert([payload]);
+        if (insertError) {
+          if (uploadedPath) {
+            await sb.storage.from(STORAGE_BUCKET).remove([uploadedPath]);
+          }
+          if (uploadedThumbPath) {
+            await sb.storage.from(STORAGE_BUCKET).remove([uploadedThumbPath]);
+          }
+          throw insertError;
+        }
+
+        if (finalThumb) {
+          if (uploadedPath) {
+            await sb.from("lessons").update({ thumbnail_url: finalThumb }).eq("storage_path", uploadedPath);
+          } else {
+            await sb.from("lessons").update({ thumbnail_url: finalThumb }).eq("title", title).order("created_at", { ascending: false }).limit(1);
+          }
+        }
+
+        closeModal("addLessonModal");
+        document.getElementById("lessonTitle").value = "";
+        document.getElementById("lessonDescription").value = "";
+        fileInput.value = "";
+        if (thumbInput) thumbInput.value = "";
+        if (thumbUrlInput) thumbUrlInput.value = "";
+        showToast("تمت إضافة البطاقة بنجاح", "success");
+        await fetchLessons();
+        renderHeader();
+        renderView();
+      } catch (err) {
+        showToast("تعذر حفظ الدرس: " + (err.message || "خطأ"), "error");
+      } finally {
+        saveBtn.disabled = false;
+        saveBtn.textContent = "حفظ البطاقة";
+      }
+    }
+
+    function extractStoragePathFromUrl(url) {
+      if (!url) return "";
+      try {
+        const u = new URL(url);
+        const marker = `/storage/v1/object/public/${STORAGE_BUCKET}/`;
+        const idx = u.pathname.indexOf(marker);
+        if (idx !== -1) {
+          return decodeURIComponent(u.pathname.slice(idx + marker.length));
+        }
+      } catch (_) {}
+      return "";
+    }
+
+    async function deleteLesson(lessonId, storagePath = "", fileUrl = "") {
+      if (!isAdminMode()) {
+        showToast("غير مسموح بحذف الدروس إلا لمدير النظام", "error");
+        return;
+      }
+
+      if (!confirm("هل أنت متأكد من حذف هذا الدرس نهائياً؟")) return;
+
+      const lesson = lessonsCache.find(l => String(l.id) === String(lessonId));
+      const numericId = Number(lessonId);
+      const idFilter = (!Number.isNaN(numericId) && String(numericId) === String(lessonId)) ? numericId : lessonId;
+
+      try {
+        const { data: deletedRows, error } = await sb
+          .from("lessons")
+          .delete()
+          .eq("id", idFilter)
+          .select();
+
+        if (error) throw error;
+
+        if (!Array.isArray(deletedRows) || deletedRows.length === 0) {
+          throw new Error("لم يتم حذف السطر من قاعدة البيانات (تحقق من صلاحيات RLS للحذف على جدول lessons)");
+        }
+
+        const resolvedPath = storagePath || (lesson && lesson.storage_path) || extractStoragePathFromUrl(fileUrl || (lesson && lesson.file_url) || "");
+        if (resolvedPath) {
+          await sb.storage.from(STORAGE_BUCKET).remove([resolvedPath]);
+        }
+
+        expandedLessons.delete(String(lessonId));
+        lessonsCache = lessonsCache.filter(l => String(l.id) !== String(lessonId));
+        showToast("تم حذف الدرس بنجاح", "success");
+        await fetchLessons();
+        renderHeader();
+        renderView();
+      } catch (err) {
+        showToast("تعذر حذف الدرس: " + (err.message || "خطأ"), "error");
+      }
+    }
+
+    async function rateLesson(lessonId, score) {
+      const lesson = lessonsCache.find(l => String(l.id) === String(lessonId));
+      if (!lesson) return;
+
+      const nextSum = Number(lesson.rating_sum || 0) + Number(score);
+      const nextCount = Number(lesson.rating_count || 0) + 1;
+
+      try {
+        const { error } = await sb
+          .from("lessons")
+          .update({ rating_sum: nextSum, rating_count: nextCount })
+          .eq("id", lessonId);
+
+        if (error) throw error;
+        lesson.rating_sum = nextSum;
+        lesson.rating_count = nextCount;
+        showToast(`تم تسجيل تقييمك (${score} من 5)`, "success");
+        renderView();
+      } catch (err) {
+        showToast("تعذر حفظ التقييم: " + (err.message || "خطأ"), "error");
+      }
+    }
+
+    window.addEventListener("error", function(ev) {
+      const app = document.getElementById("appView");
+      if (app && !app.innerHTML.trim()) {
+        app.innerHTML = `<div class="empty-state"><p style="color:#fca5a5;">خطأ في تشغيل السكربت: ${escapeHtml(ev.message || "خطأ غير معروف")}</p></div>`;
+      }
+    });
+
+    async function initApp() {
+      try {
+        const { data } = await sb.auth.getSession();
+        currentUser = data?.session?.user || null;
+      } catch (_) {
+        currentUser = null;
+      }
+
+      sb.auth.onAuthStateChange((_event, session) => {
+        currentUser = session?.user || null;
+        if (!isRealAdmin()) {
+          visitorPreview = false;
+        }
+        renderHeader();
+        renderView();
+      });
+
+      renderHeader();
+      await fetchLessons();
+      renderView();
+    }
+
+    initApp();
+  </script>
+</body>
+</html>
