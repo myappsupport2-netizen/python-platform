@@ -113,27 +113,31 @@
     }
 
     .auth-actions-group .btn-auth-signup {
-      background: #1b82f6;
+      background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
       color: #ffffff;
+      border: 1px solid rgba(147, 197, 253, 0.45);
+      box-shadow: 0 4px 14px rgba(37, 99, 235, 0.4);
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 6px;
-      padding: 7px 12px;
-      border-radius: 10px;
+      padding: 8px 14px;
+      border-radius: 12px;
       font-size: 0.84rem;
       font-weight: 800;
     }
 
     .auth-actions-group .btn-auth-login {
-      background: #16a34a;
+      background: linear-gradient(135deg, #22c55e 0%, #15803d 100%);
       color: #ffffff;
+      border: 1px solid rgba(134, 239, 172, 0.45);
+      box-shadow: 0 4px 14px rgba(22, 163, 74, 0.38);
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 6px;
-      padding: 7px 12px;
-      border-radius: 10px;
+      padding: 8px 14px;
+      border-radius: 12px;
       font-size: 0.84rem;
       font-weight: 800;
     }
@@ -145,48 +149,84 @@
 
     button {
       border: none;
-      border-radius: 10px;
-      padding: 8px 13px;
+      border-radius: 12px;
+      padding: 9px 15px;
       cursor: pointer;
-      font-weight: 700;
-      transition: 0.16s ease;
+      font-weight: 800;
+      letter-spacing: 0.1px;
+      transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease;
     }
 
-    button:hover:not(:disabled) { opacity: 0.95; transform: translateY(-1px); }
-    button:disabled { opacity: 0.55; cursor: not-allowed; }
+    button:hover:not(:disabled) {
+      filter: brightness(1.07);
+      transform: translateY(-1px);
+    }
+    button:active:not(:disabled) {
+      transform: translateY(0) scale(0.98);
+    }
+    button:disabled { opacity: 0.6; cursor: not-allowed; }
 
-    .btn-light { background: #fff; color: #0f172a; }
+    .btn-light {
+      background: linear-gradient(180deg, #ffffff 0%, #e2e8f0 100%);
+      color: #0f172a;
+      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.25);
+    }
     .btn-outline {
-      background: rgba(15, 34, 71, 0.75);
-      color: #e2e8f0;
-      border: 1px solid rgba(148, 163, 184, 0.35);
+      background: linear-gradient(180deg, rgba(30, 58, 138, 0.45) 0%, rgba(15, 23, 42, 0.85) 100%);
+      color: #f1f5f9;
+      border: 1px solid rgba(96, 165, 250, 0.45);
+      box-shadow: 0 3px 10px rgba(2, 6, 23, 0.35);
     }
-    .btn-primary { background: var(--primary); color: #fff; }
-    .btn-secondary { background: #132952; color: #e2e8f0; border: 1px solid var(--border); }
-    .btn-danger { background: var(--danger); color: #fff; }
-    .btn-success { background: var(--success); color: #fff; }
+    .btn-primary {
+      background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+      color: #ffffff;
+      border: 1px solid rgba(147, 197, 253, 0.4);
+      box-shadow: 0 4px 14px rgba(37, 99, 235, 0.42);
+    }
+    .btn-secondary {
+      background: linear-gradient(180deg, #1e3a8a 0%, #0f2247 100%);
+      color: #f8fafc;
+      border: 1px solid rgba(96, 165, 250, 0.4);
+      box-shadow: 0 3px 10px rgba(2, 6, 23, 0.35);
+    }
+    .btn-danger {
+      background: linear-gradient(135deg, #f87171 0%, #dc2626 100%);
+      color: #ffffff;
+      border: 1px solid rgba(254, 202, 202, 0.4);
+      box-shadow: 0 4px 12px rgba(220, 38, 38, 0.38);
+    }
+    .btn-success {
+      background: linear-gradient(135deg, #22c55e 0%, #15803d 100%);
+      color: #ffffff;
+      border: 1px solid rgba(134, 239, 172, 0.4);
+      box-shadow: 0 4px 12px rgba(22, 163, 74, 0.38);
+    }
     .btn-wa {
-      background: var(--wa);
-      color: #fff;
+      background: linear-gradient(135deg, #22c55e 0%, #15803d 100%);
+      color: #ffffff;
+      border: 1px solid rgba(134, 239, 172, 0.45);
+      box-shadow: 0 4px 14px rgba(22, 163, 74, 0.38);
       text-decoration: none;
       display: inline-flex;
       align-items: center;
       gap: 6px;
       padding: 8px 14px;
-      border-radius: 10px;
-      font-weight: 700;
+      border-radius: 12px;
+      font-weight: 800;
       font-size: 0.88rem;
     }
     .btn-fb {
-      background: var(--fb);
-      color: #fff;
+      background: linear-gradient(135deg, #3b82f6 0%, #1877f2 100%);
+      color: #ffffff;
+      border: 1px solid rgba(147, 197, 253, 0.45);
+      box-shadow: 0 4px 14px rgba(24, 119, 242, 0.38);
       text-decoration: none;
       display: inline-flex;
       align-items: center;
       gap: 6px;
       padding: 8px 14px;
-      border-radius: 10px;
-      font-weight: 700;
+      border-radius: 12px;
+      font-weight: 800;
       font-size: 0.88rem;
     }
 
@@ -424,16 +464,18 @@
     }
 
     .dl-btn-pill {
-      background: linear-gradient(180deg, #22c55e 0%, #15803d 100%);
-      color: #fff;
-      border-radius: 10px;
-      padding: 6px 10px;
+      background: linear-gradient(135deg, #22c55e 0%, #16a34a 55%, #15803d 100%);
+      color: #ffffff;
+      border: 1px solid rgba(134, 239, 172, 0.45);
+      border-radius: 11px;
+      padding: 6px 11px;
       font-size: 0.78rem;
       font-weight: 800;
       display: inline-flex;
       align-items: center;
+      justify-content: center;
       gap: 5px;
-      box-shadow: 0 3px 10px rgba(22, 163, 74, 0.35);
+      box-shadow: 0 4px 12px rgba(22, 163, 74, 0.4);
       white-space: nowrap;
     }
 
@@ -503,20 +545,20 @@
       direction: ltr;
       gap: 2px;
       width: 100%;
-      max-width: 150px;
-      background: rgba(15, 23, 42, 0.72);
-      border: 1px solid rgba(148, 163, 184, 0.22);
+      max-width: 156px;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(250, 204, 21, 0.35);
       border-radius: 999px;
-      padding: 2px 6px;
+      padding: 3px 6px;
     }
 
     .stars button {
       background: transparent;
-      padding: 4px 2px;
+      padding: 3px 1px;
       font-size: 1.25rem;
-      color: #22c55e;
+      color: #facc15;
       line-height: 1;
-      text-shadow: 0 0 8px rgba(34, 197, 94, 0.45);
+      text-shadow: 0 0 10px rgba(250, 204, 21, 0.65);
       touch-action: manipulation;
       -webkit-tap-highlight-color: transparent;
       cursor: pointer;
@@ -533,13 +575,13 @@
     }
 
     .stars button.empty-star {
-      color: #64748b;
+      color: rgba(250, 204, 21, 0.32);
       text-shadow: none;
     }
 
     .stars button.preview-star {
-      color: #4ade80;
-      text-shadow: 0 0 10px rgba(74, 222, 128, 0.55);
+      color: #fde047;
+      text-shadow: 0 0 12px rgba(253, 224, 71, 0.85);
     }
 
     .rating-score-label {
@@ -571,13 +613,23 @@
 
     .send-blue-btn {
       width: 100%;
-      background: linear-gradient(180deg, #2589ff 0%, #1668e3 100%);
-      color: #ffffff;
+      min-height: 34px;
+      background: linear-gradient(135deg, #38bdf8 0%, #2563eb 55%, #1d4ed8 100%);
+      color: #ffffff !important;
+      border: 1px solid rgba(147, 197, 253, 0.5);
       border-radius: 11px;
-      padding: 8px 10px;
-      font-size: 0.86rem;
+      padding: 7px 10px;
+      font-size: 0.84rem;
       font-weight: 800;
-      box-shadow: 0 4px 14px rgba(22, 104, 227, 0.4);
+      line-height: 1.2;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
+      box-shadow: 0 4px 14px rgba(37, 99, 235, 0.45);
+      overflow: visible;
+      white-space: nowrap;
     }
 
     .admin-card-actions {
@@ -844,7 +896,7 @@
       .stars button { font-size: 1.05rem; padding: 4px 0px; }
       .rating-score-label { font-size: 0.66rem; }
       .comment-preview-row { font-size: 0.58rem; padding: 3px 4px; border-radius: 6px; }
-      .send-blue-btn { padding: 6px 6px; font-size: 0.72rem; border-radius: 8px; }
+      .send-blue-btn { min-height: 30px; padding: 5px 6px; font-size: 0.72rem; border-radius: 9px; color: #ffffff !important; }
       .lesson-card .btn-danger { padding: 3px 6px; font-size: 0.6rem; border-radius: 6px; }
     }
   </style>
@@ -916,7 +968,7 @@
     </div>
   </div>
 
-  <!-- نافذة التحقق بالرمز وتعيين كلمة سر جديدة -->
+  <!-- نافذة تعيين كلمة سر جديدة (تُفتح فقط عبر رابط الاستعادة في البريد) -->
   <div class="modal-backdrop" id="resetPasswordModal">
     <div class="modal">
       <div class="modal-header">
@@ -924,11 +976,6 @@
         <button class="btn-secondary" onclick="closeModal('resetPasswordModal')">✕</button>
       </div>
       <form onsubmit="handleUpdatePassword(event)">
-        <div class="form-group" id="recoveryOtpGroup" style="display:none;">
-          <label>رمز التحقق (OTP) المرسل إلى البريد (اختياري إذا فتحت الرابط مباشرة)</label>
-          <input type="text" id="recoveryOtpCode" inputmode="numeric" maxlength="10" placeholder="مثال: 123456" />
-          <div class="helper-hint">إذا وصلك رمز رقمي في البريد أدخله هنا، أما إذا ضغطت على رابط الاستعادة في البريد فسيتم التحقق تلقائياً.</div>
-        </div>
         <div class="form-group">
           <label>كلمة المرور الجديدة</label>
           <input type="password" id="newRecoveryPassword" required minlength="6" placeholder="••••••••" />
@@ -937,7 +984,7 @@
           <label>تأكيد كلمة المرور الجديدة</label>
           <input type="password" id="confirmRecoveryPassword" required minlength="6" placeholder="أعد كتابة كلمة المرور الجديدة" />
         </div>
-        <div class="helper-hint">أدخل كلمة السر الجديدة لحفظها على حسابك.</div>
+        <div class="helper-hint">تم التحقق من رابط الاستعادة. أدخل كلمة السر الجديدة لحفظها على حسابك.</div>
         <div class="modal-actions">
           <button type="button" class="btn-secondary" onclick="closeModal('resetPasswordModal')">إلغاء</button>
           <button type="submit" class="btn-primary" id="updatePasswordBtn">حفظ كلمة السر</button>
@@ -1060,6 +1107,7 @@
 
     let currentUser = null;
     let recoveryEmailCache = "";
+    let isPasswordRecoverySession = false;
     let visitorPreview = false;
     let currentCategory = null;
     let searchQuery = "";
@@ -1366,10 +1414,7 @@
           if (error) throw error;
           closeModal("loginModal");
           switchAuthMode("login");
-          const otpGroup = document.getElementById("recoveryOtpGroup");
-          if (otpGroup) otpGroup.style.display = "block";
-          openModal("resetPasswordModal");
-          showToast("تم إرسال رسالة الاستعادة إلى بريدك الإلكتروني (تفقد البريد والـ Spam)", "success");
+          showToast("تم إرسال رابط استعادة كلمة السر إلى بريدك الإلكتروني. افتح البريد واضغط على الرابط لإعادة تعيين كلمة السر", "success");
         } catch (err) {
           showToast("تعذر إرسال رابط الاستعادة: " + (err.message || "حدث خطأ"), "error");
         } finally {
@@ -1736,18 +1781,32 @@
       if (!lesson) return;
 
       const btn = document.getElementById("modalCommentSubmitBtn");
+      const originalLabel = btn.textContent || "إرسال";
       btn.disabled = true;
+      btn.textContent = "جاري الإرسال...";
 
       const existing = parseComments(lesson.comments);
       const updated = [...existing, { text, at: new Date().toISOString() }];
+      const numericId = Number(lesson.id);
+      const idFilter = (!Number.isNaN(numericId) && String(numericId) === String(lesson.id)) ? numericId : lesson.id;
 
       try {
-        const { error } = await sb
+        const updatePromise = sb
           .from("lessons")
           .update({ comments: updated })
-          .eq("id", lesson.id);
+          .eq("id", idFilter)
+          .select();
+        const timeoutPromise = new Promise((_, reject) =>
+          setTimeout(() => reject(new Error("انتهت مهلة الإرسال، تحقق من الاتصال")), 8000)
+        );
+
+        const { data: updatedRows, error } = await Promise.race([updatePromise, timeoutPromise]);
 
         if (error) throw error;
+        if (!Array.isArray(updatedRows) || updatedRows.length === 0) {
+          throw new Error("تعذر حفظ التعليق في قاعدة البيانات (تحقق من صلاحيات التحديث RLS)");
+        }
+
         lesson.comments = updated;
         input.value = "";
         renderCommentsModalList(lesson);
@@ -1757,6 +1816,7 @@
         showToast("تعذر إضافة التعليق: " + (err.message || "خطأ"), "error");
       } finally {
         btn.disabled = false;
+        btn.textContent = originalLabel;
       }
     }
 
@@ -1827,15 +1887,16 @@
         ` : "";
 
         const userVotedScore = getUserLessonRating(lesson.id);
+        const displayStarsCount = userVotedScore > 0 ? userVotedScore : Math.round(Number(rating.avg || 0));
         const starsHtml = [1, 2, 3, 4, 5].map(n => {
-          const isFilled = userVotedScore > 0 && n <= userVotedScore;
+          const isFilled = displayStarsCount > 0 && n <= displayStarsCount;
           return `
           <button
             type="button"
             data-star-index="${n}"
             class="${isFilled ? "" : "empty-star"}"
-            onpointerenter="previewStarHover(this, ${n}, ${userVotedScore})"
-            onpointerleave="clearStarHover(this, ${userVotedScore})"
+            onpointerenter="previewStarHover(this, ${n}, ${displayStarsCount})"
+            onpointerleave="clearStarHover(this, ${displayStarsCount})"
             onclick='rateLesson(${JSON.stringify(String(lesson.id))}, ${n})'
             aria-label="تقييم ${n} من 5"
             title="${userVotedScore > 0 ? `تقييمك الحالي: ${userVotedScore} من 5 (اضغط لتغيير التقييم أو لإلغائه)` : `اختر ${n} من 5`}"
@@ -1884,7 +1945,8 @@
               </div>
 
               <button type="button" class="send-blue-btn" onclick="openCommentsModal('${lesson.id}')">
-                إرسال
+                <span>✉️</span>
+                <span>إرسال</span>
               </button>
             </div>
           </article>
@@ -2243,8 +2305,9 @@
             visitorPreview = false;
           }
           if (event === "PASSWORD_RECOVERY") {
+            isPasswordRecoverySession = true;
             openModal("resetPasswordModal");
-            showToast("أدخل كلمة السر الجديدة لتحديث حسابك", "success");
+            showToast("تم التحقق من رابط البريد — أدخل كلمة السر الجديدة", "success");
           }
           renderHeader();
           renderView();
@@ -2258,7 +2321,12 @@
 
     async function handleUpdatePassword(e) {
       e.preventDefault();
-      const otpCode = (document.getElementById("recoveryOtpCode")?.value || "").trim();
+      if (!isPasswordRecoverySession) {
+        showToast("يجب فتح رابط استعادة كلمة السر المرسل إلى بريدك الإلكتروني أولاً", "error");
+        closeModal("resetPasswordModal");
+        return;
+      }
+
       const newPass = document.getElementById("newRecoveryPassword").value;
       const confirmPass = document.getElementById("confirmRecoveryPassword").value;
       const btn = document.getElementById("updatePasswordBtn");
@@ -2269,33 +2337,18 @@
       }
 
       btn.disabled = true;
-      btn.textContent = "جاري التحقق والحفظ...";
+      btn.textContent = "جاري الحفظ...";
       try {
-        if (otpCode) {
-          const emailForOtp = recoveryEmailCache || (document.getElementById("loginEmail")?.value || "").trim();
-          if (!emailForOtp) {
-            throw new Error("يرجى إدخال البريد الإلكتروني أولاً من نافذة نسيت كلمة السر");
-          }
-          const { error: otpError } = await sb.auth.verifyOtp({
-            email: emailForOtp,
-            token: otpCode,
-            type: "recovery"
-          });
-          if (otpError) throw otpError;
-        }
-
         const { error } = await sb.auth.updateUser({ password: newPass });
         if (error) throw error;
 
-        if (document.getElementById("recoveryOtpCode")) document.getElementById("recoveryOtpCode").value = "";
+        isPasswordRecoverySession = false;
         document.getElementById("newRecoveryPassword").value = "";
         document.getElementById("confirmRecoveryPassword").value = "";
-        const otpGroup = document.getElementById("recoveryOtpGroup");
-        if (otpGroup) otpGroup.style.display = "none";
         closeModal("resetPasswordModal");
         showToast("تم تحديث كلمة السر بنجاح", "success");
       } catch (err) {
-        showToast("تعذر تحديث كلمة السر: " + (err.message || "تحقق من الرمز أو الرابط المرسل لبريدك"), "error");
+        showToast("تعذر تحديث كلمة السر: " + (err.message || "انتهت صلاحية الرابط، أعد طلب رابط جديد"), "error");
       } finally {
         btn.disabled = false;
         btn.textContent = "حفظ كلمة السر";
@@ -2306,3 +2359,4 @@
   </script>
 </body>
 </html>
+
